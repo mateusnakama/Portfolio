@@ -1,0 +1,124 @@
+body {
+  margin: 0;
+  padding: 20px;
+  background-color: #fffefa;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.content-wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.groups-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.group {
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  box-sizing: border-box; 
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.group-name {
+  flex: 1;
+  min-width: none;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 500;
+}
+
+ul {
+  list-style: none;
+  padding-left: 0;
+  width: 100%;
+  margin: 8px 0 0 0;
+}
+
+li {
+  margin: 5px;
+}
+
+.li-input {
+  border: none;
+  margin-right: 6px;
+  margin-left: 3px;
+  width: 140px;
+}
+
+.li-button {
+  padding: 2px 8px;
+}
+
+button, .checkbox {
+  cursor: pointer;
+  border: none;
+  background-color: #fff;
+}
+
+input[type="checkbox"]:checked {
+  cursor: pointer;
+}
+
+.group-name {
+  border: none;
+  width: 140px;
+  margin-left: 10px;
+}
+
+.group-name:hover, .li-input:hover {
+  background-color: #eee;
+}
+
+button:hover {
+  background-color: #eee;
+  border-radius: 5px;
+}
+
+.struck {
+  display: inline-block;
+  text-decoration: line-through;
+  width: 140px;
+  margin-left: 5px;
+  margin-right: 7px;
+}
+
+.add-group {
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 5px;
+}
+
+.checked-heading, .group-name {
+  font-weight: 500;
+  font-size: 1.2rem;
+}
