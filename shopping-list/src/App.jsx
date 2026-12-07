@@ -112,7 +112,7 @@ function Group({ group, depth, addSubgroup, renameGroup, addItem, updateItem, re
 
 // ---- Step 4: parent with state + actions ----
 function ShoppingList() {
-  const [groups, setGroups] = useState([createGroup('Ungrouped')])
+  const [groups, setGroups] = useState([createGroup('Group 1')])
 
   function addGroup() {
     setGroups(prev => [...prev, createGroup(`Group ${prev.length + 1}`)])
