@@ -4,12 +4,10 @@ import './App.css'
 let nextId = 1
 const makeId = () => `id-${nextId++}`
 
-// ---- Step 1: recursive data model ----
 function createGroup(name) {
   return { id: makeId(), name, items: [], children: [] }
 }
 
-// ---- Step 2: recursive update helper ----
 function updateGroupById(groups, groupId, transform) {
   return groups.map(g => {
     if (g.id === groupId) return transform(g)
@@ -30,23 +28,59 @@ function removeGroupById(groups, groupId) {
     )
 }
 
-function removeGroup(groupId) {
-  setGroups(prev => removeGroupById(prev, groupId))
+function AddMenu({ onAddItem, onAddSubgroup }) {
+  const [open, setOpen] = useState(false)
+
+  function choose(action) {
+    action()
+    setOpen(false)
+  }
+
+  function handleBlur(e) {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+  }
+
+  return (
+    <div className="add-menu" onBlur={handleBlur}>
+      <button
+        title="Add an item or subgroup"
+        onClick={() => setOpen(!open)}
+      >
+        +
+      </button>
+
+      {open && (
+        <div className="add-popup">
+          <button onClick={() => choose(onAddItem)}>Add item</button>
+          <button onClick={() => choose(onAddSubgroup)}>Add subgroup</button>
+        </div>
+      )}
+    </div>
+  )
 }
 
-// ---- Step 3: recursive Group component ----
-function Group({ group, depth, addSubgroup, renameGroup, addItem, updateItem, removeItem }) {
+function Group({ group, addSubgroup, renameGroup, addItem, updateItem, removeItem, removeGroup }) {
   return (
-    <div className="group" data-group-id={group.id} style={{ marginLeft: depth * 16 }}>
+    <div className="group" data-group-id={group.id}>
       <div className="group-header">
-        <input
+        <textarea
           className="group-name"
+          rows={1}
           value={group.name}
           onChange={e => renameGroup(group.id, e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && e.preventDefault()}
         />
-        <button onClick={() => addItem(group.id)}>+ Item</button>
-        <button onClick={() => addSubgroup(group.id)}>+ Subgroup</button>
-        <button className="li-button" onClick={() => removeGroup(group.id)}>×</button>
+        <AddMenu
+          onAddItem={() => addItem(group.id)}
+          onAddSubgroup={() => addSubgroup(group.id)}
+        />
+        <button 
+          className="close"
+          title="Close"
+          onClick={() => removeGroup(group.id)}
+        >
+          ×
+        </button>
       </div>
 
       <ul className="list">
@@ -58,21 +92,28 @@ function Group({ group, depth, addSubgroup, renameGroup, addItem, updateItem, re
               checked={it.checked}
               onChange={() => updateItem(group.id, it.id, { checked: true })}
             />
-            <input
-              className="li-input"
-              type="text"
+            <textarea
+              className="list-content"
+              rows={1}
               value={it.text}
               placeholder="New item…"
               onChange={e => updateItem(group.id, it.id, { text: e.target.value })}
+              onKeyDown={e => e.key === 'Enter' && e.preventDefault()}
             />
-            <button className="li-button" onClick={() => removeItem(group.id, it.id)}>×</button>
+            <button 
+              className="close"
+              title="Close"
+              onClick={() => removeItem(group.id, it.id)}
+            >
+              ×
+            </button>
           </li>
         ))}
       </ul>
 
       {group.items.some(it => it.checked) && (
         <>
-          <h3 className="checked-heading">Completed</h3>
+          <h3 className="completed">Completed</h3>
           <ul className="list checked-list">
             {group.items.filter(it => it.checked).map(it => (
               <li key={it.id} className="list-item">
@@ -82,7 +123,13 @@ function Group({ group, depth, addSubgroup, renameGroup, addItem, updateItem, re
                   onChange={() => updateItem(group.id, it.id, { checked: false })}
                 />
                 <span className="struck">{it.text || '(empty)'}</span>
-                <button className="li-button" onClick={() => removeItem(group.id, it.id)}>×</button>
+                <button 
+                  className="close"
+                  title="Close"
+                  onClick={() => removeItem(group.id, it.id)}
+                >
+                  ×
+                </button>
               </li>
             ))}
           </ul>
@@ -95,7 +142,6 @@ function Group({ group, depth, addSubgroup, renameGroup, addItem, updateItem, re
             <Group
               key={child.id}
               group={child}
-              depth={depth + 1}
               addSubgroup={addSubgroup}
               renameGroup={renameGroup}
               addItem={addItem}
@@ -110,7 +156,6 @@ function Group({ group, depth, addSubgroup, renameGroup, addItem, updateItem, re
   )
 }
 
-// ---- Step 4: parent with state + actions ----
 function ShoppingList() {
   const [groups, setGroups] = useState([createGroup('Group 1')])
 
@@ -158,9 +203,13 @@ function ShoppingList() {
     )
   }
 
+  function removeGroup(groupId) {
+    setGroups(prev => removeGroupById(prev, groupId))
+  }
+
   return (
     <div className="main">
-      <h1 className="title">Shopping List</h1>
+      <h1 className="title">Task List</h1>
       <div className="toolbar">
         <button className="add-group" onClick={addGroup}>Add Group</button>
       </div>
@@ -170,7 +219,6 @@ function ShoppingList() {
             <Group
               key={g.id}
               group={g}
-              depth={0}
               addSubgroup={addSubgroup}
               renameGroup={renameGroup}
               addItem={addItem}
